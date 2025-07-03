@@ -1,5 +1,6 @@
 import ServiceCard from "@/components/ServiceCard";
 
+
 export default function ServicesPage() {
 	const services = [
 		{
@@ -24,7 +25,7 @@ export default function ServicesPage() {
 			title: "Plumbing Services",
 			description: "Leaky faucet? Our plumbers are ready to help.",
 			imageUrl: "/images/plumbing.jpg",
-			slug: "plumbing-services",
+			slug: "plumbing",
 		},
 	];
 

@@ -2,14 +2,15 @@
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { notFound } from "next/navigation";
+import { isValidServiceSlug } from "@/utils/validServiceSlug";
 
 export default function BookingPage() {
 	const { slug } = useParams();
-
 	// Example
-	if (!validServiceSlug(slug)) {
+	if (!isValidServiceSlug(slug)) {
 		notFound();
 	}
+
 	// Convert slug to readable name
 	const serviceName = slug
 		.replace(/-/g, " ")

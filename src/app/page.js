@@ -1,9 +1,6 @@
-
 export default function Home() {
 	return (
 		<main>
-			<Navbar />
-
 			<div className="mt-16 text-center">
 				<h2 className="text-4xl font-extrabold text-green-700">
 					Your Trusted Partner for Home Services in Kerala
