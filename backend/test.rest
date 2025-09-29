@@ -12,3 +12,15 @@ Content-Type: application/json
   "email": "jane.doe@example.com",
   "password": "my-secure-password"
 }
+
+###
+
+
+POST http://localhost:5000/api/auth/register
+Host: localhost:5000
+Content-Type: application/json
+
+{
+  "email": "gevos23421@mv6a.com",
+  "password": "securepassword123"
+}

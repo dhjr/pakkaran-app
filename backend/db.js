@@ -1,15 +1,9 @@
-const { Pool } = require('pg');
+const {createClient} = require('@supabase/supabase-js');
 require('dotenv').config();
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL
-});
+const url = process.env.SUPABASE_URL;
+const serviceKey = process.env.SUPABASE_SERVICE_KEY;
 
-pool.on('error', (err, client) => {
-  console.error('Unexpected error on idle client', err);
-  process.exit(-1);
-});
+const supabase = createClient(url, serviceKey);
 
-module.exports = {
-  query: (text, params) => pool.query(text, params),
-};
+module.exports = supabase;
