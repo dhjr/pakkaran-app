@@ -12,17 +12,21 @@ app.get("/", (req, res) => {
 
 app.get("/test-db", async (req, res) => {
   try {
-    const { data, error } = await supabase.from("users").select("*").limit(1); // replace with a real table
+    // Requires service role key
+    const { data, error } = await supabase.auth.admin.listUsers({ limit: 1 });
+
     if (error) throw error;
 
-    res
-      .status(200)
-      .json({ message: "Database connection successful!", sample: data });
+    res.status(200).json({
+      message: "Supabase connection successful!",
+      sample: data,
+    });
   } catch (error) {
-    console.error("Database connection error:", error.message);
-    res
-      .status(500)
-      .json({ message: "Database connection failed.", error: error.message });
+    console.error("Supabase connection error:", error.message);
+    res.status(500).json({
+      message: "Supabase connection failed.",
+      error: error.message,
+    });
   }
 });
 
