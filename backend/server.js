@@ -30,5 +30,10 @@ app.get("/test-db", async (req, res) => {
   }
 });
 
+app.post("/test-db", async (req, res) => {
+  console.log("Received body:", req.body);
+  res.status(200).json({ message: "POST request successful", body: req.body });
+});
+
 const port = process.env.PORT || 5000;
 app.listen(port, () => console.log(`Server running on port ${port}`));
