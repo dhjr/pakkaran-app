@@ -2,30 +2,9 @@ GET http://localhost:5000/test-db
 
 ###
 
-POST http://localhost:5000/api/auth/register
-Host: localhost:5000
-Content-Type: application/json
 
-{
-  "first_name": "Jane",
-  "last_name": "Doe",
-  "email": "jane.doe@example.com",
-  "password": "my-secure-password"
-}
-
-###
-
-
-POST http://localhost:5000/api/auth/register
-Host: localhost:5000
-Content-Type: application/json
-
-{
-  "email": "gevos23421@mv6a.com",
-  "password": "securepassword123"
-}
-
-###
+### Test 1: Successful User Signup
+# This should return a 201 status and a success message.
 
 POST http://localhost:5000/api/auth/signup
 Content-Type: application/json
