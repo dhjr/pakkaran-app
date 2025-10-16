@@ -33,17 +33,20 @@ const PORT = process.env.PORT || 5000;
 //   }
 // };
 
-app.get('/test-db', async (req, res) => {
+app.get("/test-db", async (req, res) => {
   try {
     
     const { rows } = await pool.query('SELECT NOW()'); 
     res.status(200).json({
-      message: 'Database connection successful!',
-      time: rows[0].now,
+      message: "Supabase connection successful!",
+      sample: data,
     });
   } catch (error) {
-    console.error('Database connection error:', error);
-    res.status(500).json({ message: 'Database connection failed.', error: error.message });
+    console.error("Supabase connection error:", error.message);
+    res.status(500).json({
+      message: "Supabase connection failed.",
+      error: error.message,
+    });
   }
 });
 
