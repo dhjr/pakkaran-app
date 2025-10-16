@@ -24,3 +24,66 @@ Content-Type: application/json
   "email": "gevos23421@mv6a.com",
   "password": "securepassword123"
 }
+
+###
+
+POST http://localhost:5000/api/auth/signup
+Content-Type: application/json
+
+{
+    "username": "testuser_01",
+    "email": "test01@example.com",
+    "password": "securepassword123"
+}
+
+### Test 2: Attempt to Signup with Existing Email
+# This should return a 409 status (Conflict) and an error message.
+POST http://localhost:5000/api/auth/signup
+Content-Type: application/json
+
+{
+    "username": "anotheruser",
+    "email": "test01@example.com",
+    "password": "someotherpassword"
+}
+
+### Test 3: Attempt to Signup with Invalid Password
+# This should return a 400 status (Bad Request) due to validation error.
+POST http://localhost:5000/api/auth/signup
+Content-Type: application/json
+
+{
+    "username": "weakpassuser",
+    "email": "weak@example.com",
+    "password": "123"
+}
+
+### Test 4: Successful User Login
+# This should return a 200 status and a new JWT.
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "test01@example.com",
+    "password": "securepassword123"
+}
+
+### Test 5: Attempt Login with Wrong Password
+# This should return a 401 status (Unauthorized) and "Invalid credentials."
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "test01@example.com",
+    "password": "wrongpassword"
+}
+
+### Test 6: Attempt Login with Non-Existent User
+# This should also return a 401 status and "Invalid credentials."
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "nonexistent@example.com",
+    "password": "anypassword"
+}

@@ -1,75 +1,120 @@
 // routes/authRoutes.js
-import { Router } from "express";
-import { supabase } from "../db.js"; // note the .js extension
 
-const router = Router();
+import express from 'express';
+import { pool } from '../db.js'; // Use the pool object from your db.js
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import { check, validationResult } from 'express-validator';
+import dotenv from 'dotenv';
+dotenv.config();
 
-// 1. REGISTER ENDPOINT: ONLY CREATES NEW USERS (HTTP 201)
-router.post("/register", async (req, res) => {
-  const { email, password } = req.body;
+const router = express.Router();
+const saltRounds = 10;
+const JWT_SECRET = process.env.JWT_SECRET;
 
-  if (!email || !password) {
-    return res
-      .status(400)
-      .json({ message: "Email and password are required." });
-  }
 
-  try {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+//  SIGNUP ROUTE
 
-    if (error) {
-      return res.status(400).json({
-        message: "Registration failed.",
-        error: error.message,
-      });
+router.post(
+  '/signup',
+  [
+    // Validation Middleware
+    check('username').isLength({ min: 3 }).trim().escape(),
+    check('email').isEmail().normalizeEmail(),
+    check('password').isLength({ min: 6 }),
+  ],
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
     }
 
-    res.status(201).json({
-      message: "User registered successfully!",
-      userId: data.user.id,
-      session: data.session, // Send the session for immediate client login
-    });
-  } catch (error) {
-    console.error("Registration error:", error);
-    res.status(500).json({ message: "Internal server error." });
-  }
-});
+    const { username, email, password } = req.body;
 
-// 2. LOGIN ENDPOINT: ONLY AUTHENTICATES EXISTING USERS (HTTP 200)
-router.post("/login", async (req, res) => {
-  const { email, password } = req.body;
+    try {
+      // 1. Check if user already exists
+      const userExists = await pool.query('SELECT 1 FROM users WHERE email = $1', [email]);
+      if (userExists.rows.length > 0) {
+        return res.status(409).json({ message: 'User with this email already exists.' });
+      }
 
-  if (!email || !password) {
-    return res
-      .status(400)
-      .json({ message: "Email and password are required." });
-  }
+      // 2. Hash the password
+      const password_hash = await bcrypt.hash(password, saltRounds);
 
-  try {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+      // 3. Insert the new user into the database
+      const result = await pool.query(
+        'INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, email',
+        [username, email, password_hash]
+      );
+      
+      const newUser = result.rows[0];
 
-    if (error) {
-      return res.status(401).json({
-        message: "Login failed: Invalid credentials or unverified account.",
-        error: error.message,
+      // 4. Create and sign a JWT for immediate login
+      const token = jwt.sign({ userId: newUser.id, email: newUser.email }, JWT_SECRET, { expiresIn: '1h' });
+
+      // Send success response with token and user info
+      res.status(201).json({
+        message: 'User registered successfully',
+        token,
+        user: { id: newUser.id, username: newUser.username, email: newUser.email }
       });
+
+    } catch (error) {
+      console.error('Signup Error:', error);
+      res.status(500).json({ message: 'Internal server error during registration.' });
+    }
+  }
+);
+
+
+// LOGIN ROUTE
+router.post(
+  '/login',
+  [
+    // Simple validation for login fields
+    check('email').isEmail(),
+    check('password').notEmpty(),
+  ],
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
     }
 
-    res.status(200).json({
-      message: "Login successful!",
-      user: data.user,
-      session: data.session,
-    });
-  } catch (error) {
-    console.error("Login error:", error);
-    res.status(500).json({ message: "Internal server error." });
+    const { email, password } = req.body;
+
+    try {
+      // 1. Retrieve the user record by email
+      const result = await pool.query('SELECT id, password_hash FROM users WHERE email = $1 AND is_active = TRUE', [email]);
+      const user = result.rows[0];
+
+      if (!user) {
+        // Use a generic message for security
+        return res.status(401).json({ message: 'Invalid credentials.' });
+      }
+
+      // 2. Compare the plain password with the stored hash
+      const isMatch = await bcrypt.compare(password, user.password_hash);
+
+      if (!isMatch) {
+        return res.status(401).json({ message: 'Invalid credentials.' });
+      }
+
+      // 3. Create and sign a JWT upon successful verification
+      const token = jwt.sign({ userId: user.id, email: email }, JWT_SECRET, { expiresIn: '1h' });
+
+      // Send success response with token
+      res.status(200).json({
+        message: 'Login successful',
+        token,
+        user: { id: user.id, email: email } // You can fetch more user details if needed
+      });
+
+    } catch (error) {
+      console.error('Login Error:', error);
+      res.status(500).json({ message: 'Internal server error during login.' });
+    }
   }
-});
+);
 
 export default router;
