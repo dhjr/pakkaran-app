@@ -1,9 +1,21 @@
-const {createClient} = require('@supabase/supabase-js');
-require('dotenv').config();
+import pkg from 'pg';
+import dotenv from 'dotenv';
+dotenv.config();
 
-const url = process.env.SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_KEY;
+const { Pool } = pkg;
 
-const supabase = createClient(url, serviceKey);
+export const pool = new Pool({
+  host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT || 5432),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  max: 10,           // connection pool size
+  idleTimeoutMillis: 30000,
+});
 
-module.exports = supabase;
+// optional: log connection errors
+pool.on('error', (err) => {
+  console.error('Unexpected error on idle client', err);
+  process.exit(-1);
+});
