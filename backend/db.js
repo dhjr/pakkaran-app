@@ -1,16 +1,21 @@
-// db.js
-import { createClient } from "@supabase/supabase-js";
-import dotenv from "dotenv";
+import pkg from 'pg';
+import dotenv from 'dotenv';
+dotenv.config();
 
-dotenv.config({ path: ".env" }); // optional, if using .env.local
+const { Pool } = pkg;
 
-const url = process.env.SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_KEY;
+export const pool = new Pool({
+  host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT || 5432),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  max: 10,           // connection pool size
+  idleTimeoutMillis: 30000,
+});
 
-if (!url || !serviceKey) {
-  throw new Error(
-    "Missing SUPABASE_URL or SUPABASE_SERVICE_KEY in environment variables"
-  );
-}
-
-export const supabase = createClient(url, serviceKey);
+// optional: log connection errors
+pool.on('error', (err) => {
+  console.error('Unexpected error on idle client', err);
+  process.exit(-1);
+});
