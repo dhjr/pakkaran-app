@@ -36,6 +36,7 @@ export default function Login() {
       });
 
       const data = await response.json();
+      console.log(data);
 
       if (!response.ok) {
         setErr(data.message || "Invalid credentials");
@@ -44,6 +45,10 @@ export default function Login() {
 
       // ✅ Store the token and redirect
       localStorage.setItem("token", data.token);
+
+      // ✅ Dispatch custom event to notify Navbar
+      window.dispatchEvent(new Event("authChange"));
+
       alert("Login successful!");
       router.push("/"); // Redirect to homepage
     } catch (error) {

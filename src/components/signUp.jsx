@@ -83,6 +83,7 @@ export default function SignUp() {
       });
 
       const data = await response.json();
+      
 
       if (!response.ok) {
         setErr(data.message || "Signup failed.");
