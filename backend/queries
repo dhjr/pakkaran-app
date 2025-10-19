@@ -1,0 +1,18 @@
+
+---creating role (optional , you can opt for postgres as role)---
+CREATE ROLE pakkaran_db WITH LOGIN PASSWORD 'your_password';
+
+---creating db---
+CREATE DATABASE pukkaran OWNER pakkaran_db;
+
+
+
+---table users----
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(50) UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL,
+  is_active BOOLEAN DEFAULT TRUE,
+  date_joined TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

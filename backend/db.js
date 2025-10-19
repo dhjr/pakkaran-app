@@ -14,7 +14,7 @@ export const pool = new Pool({
   idleTimeoutMillis: 30000,
 });
 
-// optional: log connection errors
+
 pool.on('error', (err) => {
   console.error('Unexpected error on idle client', err);
   process.exit(-1);
