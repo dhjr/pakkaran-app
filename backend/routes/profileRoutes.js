@@ -12,7 +12,10 @@ router.get('/me', protect, async (req, res) => {
     try {
        //check if user exist or not
         const profileQuery = await pool.query(
-            'SELECT * FROM profiles WHERE user_id = $1',
+            `SELECT p.*, u.email
+                FROM profiles p
+                JOIN users u ON p.user_id = u.id
+                WHERE p.user_id = $1`,
             [userId]
         );
 

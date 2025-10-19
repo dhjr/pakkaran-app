@@ -113,8 +113,8 @@ POST http://localhost:5000/api/auth/signup
 Content-Type: application/json
 
 {
-    "username": "provider_bob",
-    "email": "bob.handyman@test.com",
+    "username": "provder_bob",
+    "email": "bob.handman@test.com",
     "password": "bobpass789",
     "first_name": "Bob",
     "last_name": "TheBuilder",
@@ -132,8 +132,7 @@ Content-Type: application/json
 # Endpoint: GET /api/profiles/me
 # Expected Status: 200 OK
 GET http://localhost:5000/api/profiles/me
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjksImVtYWlsIjoiYm9iLmhhbmR5bW9uQHRlc3QuY29tIiwiaWF0IjoxNzYwODgxNDE4LCJleHAiOjE3NjA4ODUwMTh9.879u0-fv-5pbKfmYf7xqgLoQc1OVlsqnGaGImer-0h4
-
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjE0LCJlbWFpbCI6ImJvYi5oYW5kbWFuQHRlc3QuY29tIiwiaWF0IjoxNzYwOTA2MDM5LCJleHAiOjE3NjA5MDk2Mzl9.3rVqhJVEdh6PH_qVF7kbARMlZFNYy-n3e4qQZ9NJYpI
 
 
 ### 1. Provider: Update Name and Bio
