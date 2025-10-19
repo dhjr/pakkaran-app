@@ -43,7 +43,7 @@ export default function Page() {
 
         <div className="mt-10">
           <a
-            href="/Services"
+            href="/services"
             className="inline-block bg-green-600 text-white py-3 px-6 rounded-lg text-lg font-semibold hover:bg-green-700"
           >
             View All Services
