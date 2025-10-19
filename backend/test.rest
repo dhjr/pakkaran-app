@@ -66,3 +66,63 @@ Content-Type: application/json
     "email": "nonexistent@example.com",
     "password": "anypassword"
 }
+
+### 1. Successful Customer Signup (Minimal)
+POST http://localhost:5000/api/auth/signup
+Content-Type: application/json
+
+{
+    "username": "client_max",
+    "email": "max.client@test.com",
+    "password": "customerpass123",
+    "first_name": "Max",
+    "last_name": "Power",
+    "role": "customer"
+    
+    // Provider-specific fields (phone, city, service) are optional and should be null in DB
+}
+
+
+
+### 2. Successful Provider Signup (Full Transaction)
+POST http://localhost:5000/api/auth/signup
+Content-Type: application/json
+
+{
+    "username": "provider_alice",
+    "email": "alice.expert@test.com",
+    "password": "providerpass456",
+    "first_name": "Alice",
+    "last_name": "Smith",
+    "role": "provider",
+    
+    "phone_number": "1234567890",
+    "city": "Springfield",
+    "street": "101 Maple St",
+    "state": "IL",
+    "bio": "Expert plumber with 10 years experience.",
+    
+    "service_name": "Plumbing",
+    "service_description": "General repairs and installation.",
+    "hourly_wage": 75.50
+}
+
+
+### 3. Successful Provider Signup (Existing Service Lookup)
+POST http://localhost:5000/api/auth/signup
+Content-Type: application/json
+
+{
+    "username": "provider_bob",
+    "email": "bob.handyman@test.com",
+    "password": "bobpass789",
+    "first_name": "Bob",
+    "last_name": "TheBuilder",
+    "role": "both",
+    
+    "phone_number": "9876543210",
+    "city": "Springfield",
+    "service_name": "Plumbing",
+    "hourly_wage": 85.00
+    
+}

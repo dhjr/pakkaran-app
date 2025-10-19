@@ -15,12 +15,43 @@ const JWT_SECRET = process.env.JWT_SECRET;
 //  SIGNUP ROUTE
 
 router.post(
-  "/signup",
+  '/signup',
   [
-    // Validation Middleware
-    check("username").isLength({ min: 3 }).trim().escape(),
-    check("email").isEmail().normalizeEmail(),
-    check("password").isLength({ min: 6 }),
+    // USER Validation
+    check('username').isLength({ min: 3 }).trim().escape(),
+    check('email').isEmail().normalizeEmail(),
+    check('password').isLength({ min: 6 }),
+    
+    // CORE PROFILE Validation
+    check('first_name').isLength({ min: 1 }).trim().escape(),
+    check('role').isIn(['customer', 'provider', 'both']).withMessage('Role must be customer, provider, or both.'),
+    
+    // CONDITIONAL Validation for Provider-specific fields
+    check('phone_number').custom((value, { req }) => {
+        if (['provider', 'both'].includes(req.body.role) && (!value || value.length < 10 || value.length > 10)) {
+            throw new Error('Phone number (10 chars) is required for providers.');
+        }
+        return true;
+    }),
+    check('city').custom((value, { req }) => {
+        if (['provider', 'both'].includes(req.body.role) && (!value || value.length < 1)) {
+            throw new Error('City is required for providers.');
+        }
+        return true;
+    }),
+    
+    check('service_name').custom((value, { req }) => {
+        if (['provider', 'both'].includes(req.body.role) && (!value || value.length < 1)) {
+            throw new Error('A primary service name is required for providers.');
+        }
+        return true;
+    }),
+    check('hourly_wage').custom((value, { req }) => {
+        if (['provider', 'both'].includes(req.body.role) && (isNaN(value) || Number(value) < 0)) {
+            throw new Error('Hourly wage must be a non-negative number for providers.');
+        }
+        return true;
+    }),
   ],
   async (req, res) => {
     const errors = validationResult(req);
@@ -28,54 +59,123 @@ router.post(
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { username, email, password } = req.body;
-    console.log(req.body);
+    const { 
+        username, email, password, first_name, last_name, role, 
+        phone_number, bio, street, city, state, latitude, longitude,
+        service_name, service_description, hourly_wage  
+    } = req.body;
+    
+    let client;
 
     try {
       // 1. Check if user already exists
-      const userExists = await pool.query(
-        "SELECT 1 FROM users WHERE email = $1",
-        [email]
-      );
+      const userExists = await pool.query('SELECT 1 FROM users WHERE email = $1', [email]);
       if (userExists.rows.length > 0) {
-        return res
-          .status(409)
-          .json({ message: "User with this email already exists." });
+        return res.status(409).json({ message: 'User with this email already exists.' });
       }
 
+      // --- START TRANSACTION ---
+      client = await pool.connect();
+      await client.query('BEGIN');
+      
       // 2. Hash the password
       const password_hash = await bcrypt.hash(password, saltRounds);
 
-      // 3. Insert the new user into the database
-      const result = await pool.query(
-        "INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, email",
+      // 3. Insert the new user into the USERS table
+      const userResult = await client.query(
+        'INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, email',
         [username, email, password_hash]
       );
+      
+      const newUserId = userResult.rows[0].id;
+      const newUser = userResult.rows[0];
 
-      const newUser = result.rows[0];
-
-      // 4. Create and sign a JWT for immediate login
-      const token = jwt.sign(
-        { userId: newUser.id, email: newUser.email },
-        JWT_SECRET,
-        { expiresIn: "1h" }
+      // 4. Insert into the PROFILES table (using ALL available fields)
+      // Note: city, phone_number will be null for customers if not passed, but are required for providers
+      const profileResult = await client.query(
+        `INSERT INTO profiles (user_id, first_name, last_name, role, street, city, state, latitude, longitude, phone_number)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         RETURNING id`, 
+        [newUserId, first_name, last_name, role, street, city, state, latitude, longitude, phone_number]
       );
+      const profileId = profileResult.rows[0].id;
 
-      // Send success response with token and user info
+
+      // 5. CONDITIONAL INSERT: Handle Provider-specific data
+      if (['provider', 'both'].includes(role)) {
+          
+          // 5a. Find or Create the Service in the SERVICES table
+          let serviceResult = await client.query(
+              'SELECT id FROM services WHERE name_of_service = $1', 
+              [service_name]
+          );
+          
+          let serviceId;
+          
+          if (serviceResult.rows.length === 0) {
+              // Service does not exist, insert it
+              serviceResult = await client.query(
+                  'INSERT INTO services (name_of_service, description) VALUES ($1, $2) RETURNING id',
+                  [service_name, service_description || null] // Use null if description is not provided
+              );
+              serviceId = serviceResult.rows[0].id;
+          } else {
+              // Service exists, retrieve its ID
+              serviceId = serviceResult.rows[0].id;
+          }
+
+          // 5b. Insert into SERVICE_PROVIDERS table
+          const providerResult = await client.query(
+              `INSERT INTO service_providers (profile_id, bio)
+               VALUES ($1, $2)
+               RETURNING id`,
+              [profileId, bio]
+          );
+          const serviceProviderId = providerResult.rows[0].id;
+          
+          // 5c. Insert into PROVIDER_SERVICES table (linking the service and wage)
+          await client.query(
+              `INSERT INTO provider_services (service_provider_id, service_id, price)
+               VALUES ($1, $2, $3)`,
+              [serviceProviderId, serviceId, hourly_wage]
+          );
+      }
+      
+      // 6. Commit the transaction
+      await client.query('COMMIT');
+
+      // 7. Create JWT and send response
+      const token = jwt.sign({ userId: newUserId, email: newUser.email }, JWT_SECRET, { expiresIn: '1h' });
+
       res.status(201).json({
-        message: "User registered successfully",
+        message: 'Registration and Profile created successfully.',
         token,
-        user: {
-          id: newUser.id,
-          username: newUser.username,
-          email: newUser.email,
-        },
+        user: { 
+            id: newUser.id, 
+            username: newUser.username, 
+            email: newUser.email, 
+            role: role 
+        }
       });
+
     } catch (error) {
-      console.error("Signup Error:", error);
-      res
-        .status(500)
-        .json({ message: "Internal server error during registration." });
+      console.error('Signup Transaction Error:', error);
+      
+      // Rollback logic
+      if (client) {
+          try {
+              await client.query('ROLLBACK');
+          } catch (rollbackError) {
+              console.error('Error during transaction rollback:', rollbackError);
+          }
+      }
+      
+      res.status(500).json({ message: 'Internal server error during registration.' });
+    } finally {
+        // Release the client back to the pool
+        if (client) {
+            client.release();
+        }
     }
   }
 );
