@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation"; // Added useRouter
 import ErrorComponent from "@/components/errorComponent";
 
 export default function SignUp() {
   const [role, setRole] = useState("customer");
   const [err, setErr] = useState("");
+  const router = useRouter(); // Added router for navigation
 
   const [formData, setFormData] = useState({
     name: "",
@@ -83,7 +85,6 @@ export default function SignUp() {
       });
 
       const data = await response.json();
-      
 
       if (!response.ok) {
         setErr(data.message || "Signup failed.");
@@ -91,8 +92,15 @@ export default function SignUp() {
       }
 
       localStorage.setItem("token", data.token);
+
+      // ✅ Dispatch custom event to notify Navbar (same as login)
+      window.dispatchEvent(new Event("authChange"));
+
       alert(`Welcome, ${data.user.username}! Signup successful.`);
       console.log("Signup successful:", data);
+
+      // ✅ Redirect to home page after successful signup
+      router.push("/");
     } catch (error) {
       console.error("Signup error:", error);
       setErr("Something went wrong. Please try again.");
