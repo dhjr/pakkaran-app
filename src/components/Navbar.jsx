@@ -39,11 +39,11 @@ export default function Navbar() {
           <Link href="/">Home</Link>
         </li>
         <li>
-          <Link href="/Services">Services</Link>
+          <Link href="/services">Services</Link>
         </li>
-        <li>
+        {/* <li>
           <Link href="/book">Book</Link>
-        </li>
+        </li> */}
         <li>
           {isLoggedIn ? (
             <Link href="/profile">Profile</Link>
