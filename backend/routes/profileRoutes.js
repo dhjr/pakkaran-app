@@ -1,12 +1,9 @@
-
-
 import express from 'express';
 import { pool } from '../db.js';
 import protect from '../middleware/authMiddleware.js'; // Import the new middleware
 import { check, validationResult } from 'express-validator';
 
 const router = express.Router();
-
 
 
 // --- GET /api/profiles/me ---
