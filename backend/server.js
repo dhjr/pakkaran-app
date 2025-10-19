@@ -13,25 +13,7 @@ app.use(cors());
 
 const PORT = process.env.PORT || 5000;
 
-// const createTable = async () => {
-//   const client = await pool.connect();
-//   try {
-//     await client.query(`
-//       CREATE TABLE IF NOT EXISTS users (
-//         id SERIAL PRIMARY KEY,
-//         username VARCHAR(100) NOT NULL UNIQUE,
-//         email VARCHAR(255) NOT NULL UNIQUE,
-//         password VARCHAR(255) NOT NULL UNIQUE,
-//         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-//       );
-//     `);
-//     console.log('Table "users" is ready');
-//   } catch (err) {
-//     console.error('Error creating table:', err);
-//   } finally {
-//     client.release();
-//   }
-// };
+
 
 app.get('/test-db', async (req, res) => {
   try {
