@@ -5,6 +5,7 @@ import { pool } from "./db.js";
 import authRoutes from "./routes/authRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
 import searchRoutes from "./routes/searchRoutes.js";
+import providerRoutes from "./routes/providerRoute.js";
 dotenv.config();
 
 const app = express();
@@ -38,6 +39,7 @@ app.get('/test-db', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/profiles', profileRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/providers', providerRoutes);
 
 app.get('/', (req, res) => {
   res.send("Hello World!");

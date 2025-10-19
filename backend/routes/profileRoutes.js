@@ -5,16 +5,14 @@ import protect from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-// --- GET /api/profiles/me ---
-// Retrieves profile data dynamically based on the user's role.
+
 router.get('/me', protect, async (req, res) => {
-    const userId = req.userId; // Extracted from JWT by 'protect' middleware
+    const userId = req.userId; //obtained from middleware
 
     try {
-        // 1. Get the base profile data and the role (from the profiles table)
+       //check if user exist or not
         const profileQuery = await pool.query(
-            // We select ALL columns from the profiles table
-            'SELECT * FROM profiles WHERE user_id = $1', 
+            'SELECT * FROM profiles WHERE user_id = $1',
             [userId]
         );
 
@@ -25,9 +23,9 @@ router.get('/me', protect, async (req, res) => {
         let profileData = profileQuery.rows[0];
         const role = profileData.role;
         
-        // 2. Conditional Logic for Service Provider
+        //returning info based on role
         if (role === 'provider' || role === 'both') {
-            // A. SQL to fetch all provider-specific data (bio, services, etc.)
+            
             const providerDetailsQuery = `
                 SELECT 
                     sp.bio, 
@@ -56,16 +54,16 @@ router.get('/me', protect, async (req, res) => {
             const providerResult = await pool.query(providerDetailsQuery, [userId]);
 
             if (providerResult.rows.length > 0) {
-                // Merge provider details (which includes bio and services_offered) into the base profile data
+               
                 profileData = {
                     ...profileData,
                     ...providerResult.rows[0],
-                    isProvider: true // Flag for the frontend
+                    isProvider: true 
                 };
             }
         }
         
-        // Remove sensitive/internal fields
+        //removing sensitive info
         delete profileData.user_id;
         delete profileData.id; 
 
@@ -78,14 +76,14 @@ router.get('/me', protect, async (req, res) => {
 });
 
 
-// ... existing imports and router setup
 
-// --- PUT /api/profiles/me (EDIT Profile) ---
+
+
 router.put('/me', protect, async (req, res) => {
     const userId = req.userId;
     const { 
         first_name, last_name, phone_number, street, city, state, latitude, longitude,
-        bio // Provider specific field
+        bio 
     } = req.body;
 
     let client;
@@ -94,7 +92,7 @@ router.put('/me', protect, async (req, res) => {
         client = await pool.connect();
         await client.query('BEGIN');
 
-        // 1. Get the current profile data and role (needed for conditional updates)
+        
         const profileResult = await client.query(
             'SELECT id, role FROM profiles WHERE user_id = $1', 
             [userId]
@@ -108,7 +106,7 @@ router.put('/me', protect, async (req, res) => {
         const profileId = profileResult.rows[0].id;
         const role = profileResult.rows[0].role;
         
-        // 2. Update the common PROFILES table fields
+       
         const updateProfileQuery = `
             UPDATE profiles SET 
                 first_name = COALESCE($1, first_name),
@@ -129,9 +127,9 @@ router.put('/me', protect, async (req, res) => {
         
         let providerUpdated = false;
 
-        // 3. Conditional Update for Service Provider
+      
         if ((role === 'provider' || role === 'both') && (bio !== undefined)) {
-            // Update the SERVICE_PROVIDERS table
+           
             const updateProviderQuery = `
                 UPDATE service_providers SET 
                     bio = $1
@@ -189,7 +187,7 @@ router.delete('/me', protect, async (req, res) => {
 
     } catch (error) {
         console.error('Account deletion error:', error);
-        // If CASCADE is not set up correctly, this will fail with a foreign key violation error (23503)
+        
         if (error.code === '23503') {
              return res.status(500).json({ 
                  message: 'Deletion failed due to missing cascade rules. Please contact support.', 

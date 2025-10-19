@@ -72,8 +72,8 @@ POST http://localhost:5000/api/auth/signup
 Content-Type: application/json
 
 {
-    "username": "client_max",
-    "email": "max.client@test.com",
+    "username": "clent_max",
+    "email": "max.clent@test.com",
     "password": "customerpass123",
     "first_name": "Max",
     "last_name": "Power",
@@ -173,3 +173,12 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEyLCJlb
 
 ### Test 1: Search by Service Name (e.g., Plumbing)
 GET {{host}}/api/search/providers?service_name=Plumbing
+
+
+# Set the host variable
+@host = http://localhost:5000
+
+### 1. GET Public Provider Profile
+# URL: /api/providers/:providerId
+# Expected: 200 OK and a JSON object containing the provider's bio and services_offered.
+GET {{host}}/api/providers/4
