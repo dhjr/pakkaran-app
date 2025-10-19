@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 
 const initialProfile = {
   id: "user_001",
@@ -22,6 +23,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState(initialProfile);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(profile);
+  const router = useRouter();
 
   function initials(name) {
     return (name || "")
@@ -49,252 +51,187 @@ export default function ProfilePage() {
     setEditing(false);
   }
 
-  return (
-    <div style={styles.page}>
-      <div style={styles.card}>
-        <div style={styles.header}>
-          <div style={styles.avatar}>{initials(profile.name)}</div>
-          <div style={{ flex: 1 }}>
-            <h1 style={styles.name}>{profile.name}</h1>
-            <div style={styles.meta}>
-              <span style={styles.role}>{profile.role}</span>
-              <span style={styles.dot}>•</span>
-              <span style={styles.rating}>⭐ {profile.rating}</span>
-            </div>
-          </div>
-          <div>
-            <button
-              style={styles.button}
-              onClick={() => {
-                setEditing(true);
-                setForm(profile);
-              }}
-            >
-              Edit
-            </button>
-          </div>
-        </div>
+  function handleLogout() {
+    // Remove token from localStorage
+    localStorage.removeItem("token");
 
-        {!editing ? (
-          <div style={styles.body}>
-            <div style={styles.row}>
-              <div style={styles.label}>Age</div>
-              <div style={styles.value}>{profile.age}</div>
+    // Dispatch authChange event to update navbar
+    window.dispatchEvent(new Event("authChange"));
+
+    // Redirect to home page
+    router.push("/");
+
+    // Optional: Show confirmation message
+    alert("You have been logged out successfully.");
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-6 px-4 sm:px-6 lg:px-8 flex justify-center items-start">
+      <div className="max-w-4xl w-full bg-white rounded-xl shadow-lg overflow-hidden">
+        <div className="p-6">
+          {/* Header Section */}
+          <div className="flex items-center gap-4 mb-4">
+            <div className="w-18 h-18 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-xl font-bold">
+              {initials(profile.name)}
             </div>
-            <div style={styles.row}>
-              <div style={styles.label}>Email</div>
-              <div style={styles.value}>{profile.email}</div>
-            </div>
-            <div style={styles.row}>
-              <div style={styles.label}>Phone</div>
-              <div style={styles.value}>{profile.phone}</div>
-            </div>
-            <div style={styles.row}>
-              <div style={styles.label}>Location</div>
-              <div style={styles.value}>{profile.location}</div>
-            </div>
-            <div style={styles.row}>
-              <div style={styles.label}>Bio</div>
-              <div style={styles.value}>{profile.bio}</div>
-            </div>
-            <div style={styles.row}>
-              <div style={styles.label}>Services</div>
-              <div style={styles.value}>
-                <ul style={{ margin: 0, paddingLeft: 18 }}>
-                  {profile.services.map((s, i) => (
-                    <li key={i}>{s}</li>
-                  ))}
-                </ul>
+            <div className="flex-1">
+              <h1 className="text-2xl font-semibold text-gray-900">
+                {profile.name}
+              </h1>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-md text-sm font-medium">
+                  {profile.role}
+                </span>
+                <span className="text-gray-400">•</span>
+                <span className="flex items-center gap-1 text-sm text-gray-600">
+                  ⭐ {profile.rating}
+                </span>
               </div>
             </div>
-            <div style={{ marginTop: 12, color: "#666", fontSize: 13 }}>
-              Note: This page uses local boilerplate data. Backend integration
-              will be added later.
-            </div>
-          </div>
-        ) : (
-          <div style={styles.body}>
-            <div style={styles.formRow}>
-              <label style={styles.formLabel}>Name</label>
-              <input
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                style={styles.input}
-              />
-            </div>
-            <div style={styles.formRow}>
-              <label style={styles.formLabel}>Age</label>
-              <input
-                name="age"
-                type="number"
-                value={form.age}
-                onChange={handleChange}
-                style={styles.input}
-              />
-            </div>
-            <div style={styles.formRow}>
-              <label style={styles.formLabel}>Email</label>
-              <input
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                style={styles.input}
-              />
-            </div>
-            <div style={styles.formRow}>
-              <label style={styles.formLabel}>Phone</label>
-              <input
-                name="phone"
-                value={form.phone}
-                onChange={handleChange}
-                style={styles.input}
-              />
-            </div>
-            <div style={styles.formRow}>
-              <label style={styles.formLabel}>Location</label>
-              <input
-                name="location"
-                value={form.location}
-                onChange={handleChange}
-                style={styles.input}
-              />
-            </div>
-            <div style={styles.formRow}>
-              <label style={styles.formLabel}>Bio</label>
-              <textarea
-                name="bio"
-                value={form.bio}
-                onChange={handleChange}
-                style={{ ...styles.input, height: 80 }}
-              />
-            </div>
-
-            <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
+            <div className="flex gap-2">
+              {!editing && (
+                <button
+                  onClick={handleLogout}
+                  className="px-4 py-2 border border-red-300 rounded-lg bg-white text-red-600 hover:bg-red-50 transition-colors duration-200 font-medium"
+                >
+                  Logout
+                </button>
+              )}
               <button
-                style={{
-                  ...styles.button,
-                  background: "#0b5fff",
-                  color: "#fff",
+                onClick={() => {
+                  setEditing(true);
+                  setForm(profile);
                 }}
-                onClick={saveProfile}
+                className="px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 font-medium"
               >
-                Save
-              </button>
-              <button
-                style={{ ...styles.button, background: "#eee" }}
-                onClick={cancelEdit}
-              >
-                Cancel
+                {editing ? "Editing..." : "Edit"}
               </button>
             </div>
           </div>
-        )}
+
+          {/* Body Section */}
+          {!editing ? (
+            <div className="space-y-4">
+              <div className="flex gap-4">
+                <div className="w-32 font-semibold text-gray-700">Age</div>
+                <div className="flex-1 text-gray-900">{profile.age}</div>
+              </div>
+              <div className="flex gap-4">
+                <div className="w-32 font-semibold text-gray-700">Email</div>
+                <div className="flex-1 text-gray-900">{profile.email}</div>
+              </div>
+              <div className="flex gap-4">
+                <div className="w-32 font-semibold text-gray-700">Phone</div>
+                <div className="flex-1 text-gray-900">{profile.phone}</div>
+              </div>
+              <div className="flex gap-4">
+                <div className="w-32 font-semibold text-gray-700">Location</div>
+                <div className="flex-1 text-gray-900">{profile.location}</div>
+              </div>
+              <div className="flex gap-4">
+                <div className="w-32 font-semibold text-gray-700">Bio</div>
+                <div className="flex-1 text-gray-900">{profile.bio}</div>
+              </div>
+              <div className="flex gap-4">
+                <div className="w-32 font-semibold text-gray-700">Services</div>
+                <div className="flex-1 text-gray-900">
+                  <ul className="list-disc list-inside space-y-1">
+                    {profile.services.map((s, i) => (
+                      <li key={i}>{s}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div className="mt-4 text-sm text-gray-500 italic">
+                Note: This page uses local boilerplate data. Backend integration
+                will be added later.
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex gap-4 items-center">
+                <label className="w-32 font-semibold text-gray-700">Name</label>
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                />
+              </div>
+              <div className="flex gap-4 items-center">
+                <label className="w-32 font-semibold text-gray-700">Age</label>
+                <input
+                  name="age"
+                  type="number"
+                  value={form.age}
+                  onChange={handleChange}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                />
+              </div>
+              <div className="flex gap-4 items-center">
+                <label className="w-32 font-semibold text-gray-700">
+                  Email
+                </label>
+                <input
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                />
+              </div>
+              <div className="flex gap-4 items-center">
+                <label className="w-32 font-semibold text-gray-700">
+                  Phone
+                </label>
+                <input
+                  name="phone"
+                  value={form.phone}
+                  onChange={handleChange}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                />
+              </div>
+              <div className="flex gap-4 items-center">
+                <label className="w-32 font-semibold text-gray-700">
+                  Location
+                </label>
+                <input
+                  name="location"
+                  value={form.location}
+                  onChange={handleChange}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                />
+              </div>
+              <div className="flex gap-4">
+                <label className="w-32 font-semibold text-gray-700 pt-2">
+                  Bio
+                </label>
+                <textarea
+                  name="bio"
+                  value={form.bio}
+                  onChange={handleChange}
+                  rows={4}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 resize-vertical"
+                />
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={saveProfile}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium"
+                >
+                  Save
+                </button>
+                <button
+                  onClick={cancelEdit}
+                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-200 font-medium"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 }
-
-const styles = {
-  page: {
-    minHeight: "100vh",
-    padding: 24,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "flex-start",
-    background: "#f5f7fb",
-  },
-  card: {
-    width: 800,
-    maxWidth: "95%",
-    background: "#fff",
-    borderRadius: 10,
-    boxShadow: "0 6px 18px rgba(12,24,40,0.08)",
-    padding: 20,
-  },
-  header: {
-    display: "flex",
-    alignItems: "center",
-    gap: 16,
-    marginBottom: 12,
-  },
-  avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: "50%",
-    background: "#dde8ff",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontSize: 22,
-    fontWeight: 700,
-    color: "#0b5fff",
-  },
-  name: {
-    margin: 0,
-    fontSize: 20,
-  },
-  meta: {
-    display: "flex",
-    gap: 8,
-    alignItems: "center",
-    color: "#666",
-    fontSize: 13,
-    marginTop: 6,
-  },
-  role: {
-    background: "#f1f7ff",
-    padding: "4px 8px",
-    borderRadius: 6,
-    color: "#0b5fff",
-  },
-  dot: {
-    opacity: 0.6,
-  },
-  rating: {
-    display: "inline-flex",
-    alignItems: "center",
-  },
-  button: {
-    padding: "8px 12px",
-    borderRadius: 8,
-    border: "1px solid #ddd",
-    background: "#fff",
-    cursor: "pointer",
-  },
-  body: {
-    marginTop: 8,
-    display: "grid",
-    gap: 12,
-  },
-  row: {
-    display: "flex",
-    gap: 12,
-    alignItems: "flex-start",
-  },
-  label: {
-    width: 120,
-    color: "#333",
-    fontWeight: 600,
-  },
-  value: {
-    flex: 1,
-    color: "#333",
-  },
-  formRow: {
-    display: "flex",
-    gap: 12,
-    alignItems: "center",
-  },
-  formLabel: {
-    width: 120,
-    fontWeight: 600,
-  },
-  input: {
-    flex: 1,
-    padding: "8px 10px",
-    borderRadius: 6,
-    border: "1px solid #ddd",
-    fontSize: 14,
-  },
-};
