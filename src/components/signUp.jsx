@@ -3,140 +3,163 @@ import { useState } from "react";
 import ErrorComponent from "@/components/errorComponent";
 
 export default function SignUp() {
+  const [role, setRole] = useState("customer");
+  const [err, setErr] = useState("");
+
   const [formData, setFormData] = useState({
     name: "",
-    age: "",
-    contact: "",
     email: "",
     password: "",
+    contact: "",
+    age: "",
+    // provider-specific fields:
+    street: "",
+    city: "",
+    state: "",
+    bio: "",
+    service_name: "",
+    service_description: "",
+    hourly_wage: "",
   });
 
-  const [err, setErr] = useState(false);
-  const [role, setRole] = useState("customer");
-  const dataItems = ["name", "age", "contact", "email", "password"];
-  const additionalInfoItems = [
+  const baseFields = ["name", "age", "contact", "email", "password"];
+  const providerFields = [
     "street",
     "city",
     "state",
     "bio",
-    "services offered",
-    "description",
-    "per hr wage",
+    "service_name",
+    "service_description",
+    "hourly_wage",
   ];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErr("");
 
-    const hasEmptyField = Object.values(formData).some((val) => !val);
-    if (hasEmptyField) {
-      setErr(true);
+    // Basic validation
+    const requiredFields =
+      role === "service provider"
+        ? [...baseFields, ...providerFields]
+        : baseFields;
+    const hasEmpty = requiredFields.some((key) => !formData[key]);
+
+    if (hasEmpty) {
+      setErr("Please fill in all required fields");
       return;
     }
 
-    setErr(false);
-
     try {
+      // 🔹 Prepare request body according to backend schema
+      const bodyData = {
+        username: formData.name,
+        email: formData.email,
+        password: formData.password,
+        first_name: formData.name,
+        last_name: null,
+        role: role === "service provider" ? "provider" : "customer",
+        phone_number: formData.contact,
+        city: role === "service provider" ? formData.city : null,
+        street: role === "service provider" ? formData.street : null,
+        state: role === "service provider" ? formData.state : null,
+        bio: role === "service provider" ? formData.bio : null,
+        service_name:
+          role === "service provider" ? formData.service_name : null,
+        service_description:
+          role === "service provider" ? formData.service_description : null,
+        hourly_wage:
+          role === "service provider" ? Number(formData.hourly_wage) : null,
+      };
+
       const response = await fetch("http://localhost:5000/api/auth/signup", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: formData.name,
-          email: formData.email,
-          password: formData.password,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyData),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        // API returned an error (e.g., 409 or 400)
-        setErr(data.message || "Signup failed");
+        setErr(data.message || "Signup failed.");
         return;
       }
 
-      console.log("Signup successful:", data);
-      // Save token in localStorage or context if needed
       localStorage.setItem("token", data.token);
-
       alert(`Welcome, ${data.user.username}! Signup successful.`);
+      console.log("Signup successful:", data);
     } catch (error) {
-      console.error("Error signing up:", error);
+      console.error("Signup error:", error);
       setErr("Something went wrong. Please try again.");
     }
   };
 
   return (
-    <div className=" flex justify-center items-center">
+    <div className="flex justify-center items-center">
       <form
         onSubmit={handleSubmit}
         className="bg-white p-6 rounded-2xl shadow-md w-80"
       >
         <h2 className="text-2xl font-bold mb-4 text-center">Sign Up</h2>
 
-        {err && <ErrorComponent message="Please fill in all fields" />}
+        {err && <ErrorComponent message={err} />}
 
-        {dataItems.map((item) => (
+        {/* Base fields */}
+        {baseFields.map((field) => (
           <input
-            key={item}
+            key={field}
             type={
-              item === "age"
+              field === "age"
                 ? "number"
-                : item === "password"
+                : field === "password"
                 ? "password"
+                : field === "email"
+                ? "email"
                 : "text"
             }
-            name={item}
-            value={formData[item]}
+            name={field}
+            value={formData[field]}
             onChange={handleChange}
             className="w-full p-2 mb-3 border rounded-lg"
-            placeholder={item.charAt(0).toUpperCase() + item.slice(1)}
+            placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
           />
         ))}
 
-        <button
-          type="button"
-          className={`m-2 p-2  rounded-xl border-2 border-cyan-900 hover:border-blue-500 hover:bg-blue-500 transition-all duration-200  +
-              ${role === "customer" ? `bg-blue-500` : `bg-blue-300/80`}
-          } `}
-          onClick={() => {
-            setRole("customer");
-          }}
-        >
-          Customer
-        </button>
+        {/* Role selector */}
+        <div className="flex justify-center mb-4">
+          {["customer", "service provider"].map((r) => (
+            <button
+              key={r}
+              type="button"
+              className={`mx-1 px-3 py-2 rounded-xl border-2 ${
+                role === r
+                  ? "border-blue-500 bg-blue-500 text-white"
+                  : "border-gray-400 bg-gray-100"
+              } transition-all duration-200`}
+              onClick={() => setRole(r)}
+            >
+              {r === "customer" ? "Customer" : "Service Provider"}
+            </button>
+          ))}
+        </div>
 
-        <button
-          type="button"
-          className={`m-2 p-2  rounded-xl border-2 border-cyan-900 hover:border-blue-500 hover:bg-blue-500 transition-all duration-200  +
-              ${role === "service provider" ? `bg-blue-500` : `bg-blue-300/80`}
-          } `}
-          onClick={() => {
-            setRole("service provider");
-          }}
-        >
-          Service provider
-        </button>
-
+        {/* Provider-specific fields */}
         {role === "service provider" &&
-          additionalInfoItems.map((item) => (
+          providerFields.map((field) => (
             <input
-              key={item}
-              type="text"
-              name={item}
-              value={formData[item] || ""}
+              key={field}
+              type={field === "hourly_wage" ? "number" : "text"}
+              name={field}
+              value={formData[field]}
               onChange={handleChange}
               className="w-full p-2 mb-3 border rounded-lg"
-              placeholder={item.charAt(0).toUpperCase() + item.slice(1)}
+              placeholder={field
+                .replace(/_/g, " ")
+                .replace(/\b\w/g, (c) => c.toUpperCase())}
             />
           ))}
 
