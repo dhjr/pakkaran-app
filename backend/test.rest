@@ -169,3 +169,7 @@ Content-Type: application/json
 # Expected: 200 OK. The user record and all associated data should be gone.
 DELETE {{host}}/api/profiles/me
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEyLCJlbWFpbCI6ImRlbHRlLm1lQHRlc3QuY29tIiwiaWF0IjoxNzYwODg0Mzc0LCJleHAiOjE3NjA4ODc5NzR9.Vk-d-yAannmOy0S_8e1Pi9ajZNzX3PKgSfWxL8tutjg
+
+
+### Test 1: Search by Service Name (e.g., Plumbing)
+GET {{host}}/api/search/providers?service_name=Plumbing
