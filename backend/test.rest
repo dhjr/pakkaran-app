@@ -89,8 +89,8 @@ POST http://localhost:5000/api/auth/signup
 Content-Type: application/json
 
 {
-    "username": "provider_alice",
-    "email": "alice.expert@test.com",
+    "username": "provide_alice",
+    "email": "alice.expet@test.com",
     "password": "providerpass456",
     "first_name": "Alice",
     "last_name": "Smith",
@@ -133,3 +133,39 @@ Content-Type: application/json
 # Expected Status: 200 OK
 GET http://localhost:5000/api/profiles/me
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjksImVtYWlsIjoiYm9iLmhhbmR5bW9uQHRlc3QuY29tIiwiaWF0IjoxNzYwODgxNDE4LCJleHAiOjE3NjA4ODUwMTh9.879u0-fv-5pbKfmYf7xqgLoQc1OVlsqnGaGImer-0h4
+
+
+
+### 1. Provider: Update Name and Bio
+# Expected: 200 OK. Check that both first_name in 'profiles' and bio in 'service_providers' are updated.
+PUT http://localhost:5000/api/profiles/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEwLCJlbWFpbCI6ImFsaWNlLmV4cGV0QHRlc3QuY29tIiwiaWF0IjoxNzYwODgzODkxLCJleHAiOjE3NjA4ODc0OTF9.ilvWe9p0GkdTszmFre66IDWb6aOen6E4D--c6id1poc
+Content-Type: application/json
+
+{
+    "first_name": "Alice-Updated",
+    "bio": "Certified expert with five years of experience in high-end repairs."
+}
+
+
+# First, sign up a new temporary user to delete
+@host = http://localhost:5000
+
+### 4a. Signup Temporary User
+POST {{host}}/api/auth/signup
+Content-Type: application/json
+
+{
+    "username": "delte_target",
+    "email": "delte.me@test.com",
+    "password": "deletepass",
+    "first_name": "Delete",
+    "last_name": "Target",
+    "role": "customer"
+}
+# @name deleteAuth
+
+### 4b. Delete the Account
+# Expected: 200 OK. The user record and all associated data should be gone.
+DELETE {{host}}/api/profiles/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEyLCJlbWFpbCI6ImRlbHRlLm1lQHRlc3QuY29tIiwiaWF0IjoxNzYwODg0Mzc0LCJleHAiOjE3NjA4ODc5NzR9.Vk-d-yAannmOy0S_8e1Pi9ajZNzX3PKgSfWxL8tutjg
