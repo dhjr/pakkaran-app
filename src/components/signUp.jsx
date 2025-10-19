@@ -23,10 +23,9 @@ export default function SignUp() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // check for missing fields
     const hasEmptyField = Object.values(formData).some((val) => !val);
     if (hasEmptyField) {
       setErr(true);
@@ -34,8 +33,37 @@ export default function SignUp() {
     }
 
     setErr(false);
-    console.log("Form submitted:", formData);
-    // Later: send data to backend API
+
+    try {
+      const response = await fetch("http://localhost:5000/api/auth/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: formData.name,
+          email: formData.email,
+          password: formData.password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        // API returned an error (e.g., 409 or 400)
+        setErr(data.message || "Signup failed");
+        return;
+      }
+
+      console.log("Signup successful:", data);
+      // Save token in localStorage or context if needed
+      localStorage.setItem("token", data.token);
+
+      alert(`Welcome, ${data.user.username}! Signup successful.`);
+    } catch (error) {
+      console.error("Error signing up:", error);
+      setErr("Something went wrong. Please try again.");
+    }
   };
 
   return (

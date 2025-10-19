@@ -12,6 +12,7 @@ export default function LoginPage() {
     <>
       {mode === "login" ? <Login mode={mode} /> : <SignUp mode={mode} />}
 
+      {/* button to switch login and sign up modes */}
       <button
         type="button"
         className="w-full text-blue-500 hover:underline"
