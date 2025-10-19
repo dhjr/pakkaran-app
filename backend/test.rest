@@ -126,3 +126,10 @@ Content-Type: application/json
     "hourly_wage": 85.00
     
 }
+
+
+### Test Profile Retrieval with Valid Token
+# Endpoint: GET /api/profiles/me
+# Expected Status: 200 OK
+GET http://localhost:5000/api/profiles/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjksImVtYWlsIjoiYm9iLmhhbmR5bW9uQHRlc3QuY29tIiwiaWF0IjoxNzYwODgxNDE4LCJleHAiOjE3NjA4ODUwMTh9.879u0-fv-5pbKfmYf7xqgLoQc1OVlsqnGaGImer-0h4

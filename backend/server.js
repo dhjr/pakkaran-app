@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import { pool } from "./db.js";
 import authRoutes from "./routes/authRoutes.js";
+import profileRoutes from "./routes/profileRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -34,6 +35,7 @@ app.get('/test-db', async (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/profiles', profileRoutes);
 
 app.get('/', (req, res) => {
   res.send("Hello World!");
