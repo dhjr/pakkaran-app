@@ -30,6 +30,7 @@ export default function Login() {
       >
         <h2 className="text-2xl font-bold mb-4 text-center">Login</h2>
 
+        {/* automatically checks if @ is present or not */}
         <input
           type="email"
           placeholder="Email"
@@ -48,6 +49,7 @@ export default function Login() {
 
         <button
           type="submit"
+          onSubmit={handleSubmit}
           className="w-full bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-600"
         >
           Login
