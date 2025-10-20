@@ -181,3 +181,142 @@ GET {{host}}/api/search/providers?service_name=Plumbing
 # URL: /api/providers/:providerId
 # Expected: 200 OK and a JSON object containing the provider's bio and services_offered.
 GET {{host}}/api/providers/4
+
+### 4a. Signup Temporary User
+POST {{host}}/api/auth/signup
+Content-Type: application/json
+
+{
+    "username": "customer_test",
+    "email": "test.customer@example.com",
+    "password": "123456",             
+    "first_name": "Test",
+    "last_name": "Customer",
+    "role": "customer"                 
+}
+
+###
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "test.customer@example.com",
+    "password": "123456"
+}
+
+
+### 1. GET Admin Dashboard Stats (SUCCESS CASE)
+# Endpoint: GET /api/admin/dashboard
+# Expected: 200 OK and a JSON object with counts.
+GET {{host}}/api/admin/dashboard
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjE1LCJlbWFpbCI6InRlc3QuY3VzdG9tZXJAZXhhbXBsZS5jb20iLCJpYXQiOjE3NjA5NDMyMjcsImV4cCI6MTc2MDk0NjgyN30.0HvDR2IKc4hgC6EPihHaTRT4lO0W9PzfkarRVam4Qtw
+
+
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjE1LCJlbWFpbCI6InRlc3QuY3VzdG9tZXJAZXhhbXBsZS5jb20iLCJpYXQiOjE3NjA5NDM5ODAsImV4cCI6MTc2MDk0NzU4MH0.mqnnBICBrZSjg3YHhjGSpNBcM6hays3oc78FOR4A1jQ
+# Replace this with a valid JWT from a non-admin user (customer/provider) for 403 tests
+@nonAdminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoidGVzdDAxQGV4YW1wbGUuY29tIiwiaWF0IjoxNzYwOTQzOTQ5LCJleHAiOjE3NjA5NDc1NDl9.pICgOZFk6i95aDiURxD_ZOs62yMmE5S9mH6twMCATNc 
+# Replace this with the user ID (from the 'users' table) you want to toggle
+@targetUserId = 501
+
+
+
+# ===============================================
+# 1. GET /api/admin/dashboard
+# Expected: 200 OK (Admin) | 403 Forbidden (Non-Admin)
+# ===============================================
+
+### 1.1 SUCCESS: Get Dashboard Stats (Admin)
+GET {{host}}/api/admin/dashboard
+Authorization: Bearer {{adminToken}}
+
+### 1.2 FAILURE: Get Dashboard Stats (Non-Admin)
+GET {{host}}/api/admin/dashboard
+Authorization: Bearer {{nonAdminToken}}
+
+---
+
+# ===============================================
+# 2. GET /api/admin/users
+# Expected: 200 OK and a list of all users
+# ===============================================
+
+### 2.1 Get All Users (Admin)
+GET {{host}}/api/admin/users
+Authorization: Bearer {{adminToken}}
+
+---
+
+# ===============================================
+# 3. GET /api/admin/providers
+# Expected: 200 OK and a list of all service providers/both
+# ===============================================
+
+### 3.1 Get All Providers (Admin)
+GET {{host}}/api/admin/providers
+Authorization: Bearer {{adminToken}}
+
+---
+
+# ===============================================
+# 4. GET /api/admin/services
+# Expected: 200 OK and a list of all services
+# ===============================================
+
+### 4.1 Get All Services (Admin)
+GET {{host}}/api/admin/services
+Authorization: Bearer {{adminToken}}
+
+---
+
+# ===============================================
+# 5. PATCH /api/admin/users/:id/toggle-active
+# Expected: 200 OK and status update message
+# ===============================================
+
+### 5.1 SUCCESS: Deactivate User (Admin)
+# Toggles the is_active status of the user with ID @targetUserId to FALSE
+PATCH {{host}}/api/admin/users/{{targetUserId}}/toggle-active
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "is_active": false
+}
+
+### 5.2 SUCCESS: Reactivate User (Admin)
+# Toggles the is_active status of the user with ID @targetUserId back to TRUE
+PATCH {{host}}/api/admin/users/{{targetUserId}}/toggle-active
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "is_active": true
+}
+
+
+
+# ===============================================
+# 6. POST /api/admin/services
+# Expected: 201 Created (New Service) | 400 Bad Request (Conflict)
+# ===============================================
+
+### 6.1 SUCCESS: Add New Service (Admin)
+POST {{host}}/api/admin/services
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name_of_service": "New Service Test",
+    "description": "A brand new service added by the admin."
+}
+
+### 6.2 FAILURE: Conflict (Service Already Exists)
+# Run the same request as 6.1 again to test the '23505' unique constraint error handling
+POST {{host}}/api/admin/services
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name_of_service": "New Service Test",
+    "description": "Attempting to add a duplicate service."
+}
