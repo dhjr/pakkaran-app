@@ -1,10 +1,8 @@
-
 import express from 'express';
 import { pool } from '../db.js';
 import protect from '../middleware/authMiddleware.js'; 
 
 const router = express.Router();
-
 
 router.get('/me', protect, async (req, res) => {
     const userId = req.userId; //obtained from middleware
@@ -66,11 +64,17 @@ router.get('/me', protect, async (req, res) => {
             }
         }
         
-        //removing sensitive info
+        //removing sensitive info but KEEPING THE ROLE
         delete profileData.user_id;
         delete profileData.id; 
 
-        res.status(200).json(profileData);
+        // Ensure role is included in the response for admin panel
+        const responseData = {
+            ...profileData,
+            role: role // Explicitly include role
+        };
+
+        res.status(200).json(responseData);
 
     } catch (error) {
         console.error('Role-aware profile fetch error:', error);
@@ -78,10 +82,7 @@ router.get('/me', protect, async (req, res) => {
     }
 });
 
-
-
-
-
+// ... rest of your existing code (PUT and DELETE routes) remains the same
 router.put('/me', protect, async (req, res) => {
     const userId = req.userId;
     const { 
@@ -167,13 +168,10 @@ router.put('/me', protect, async (req, res) => {
     }
 });
 
-//
 router.delete('/me', protect, async (req, res) => {
     const userId = req.userId;
 
     try {
-    
-
         const deleteResult = await pool.query(
             'DELETE FROM users WHERE id = $1 RETURNING id', 
             [userId]
@@ -200,8 +198,5 @@ router.delete('/me', protect, async (req, res) => {
         res.status(500).json({ message: 'Server error during account deletion.' });
     }
 });
-
-
-
 
 export default router;
