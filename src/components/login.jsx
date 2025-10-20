@@ -43,14 +43,22 @@ export default function Login() {
         return;
       }
 
-      // ✅ Store the token and redirect
+      // ✅ Store the token, user role, and user ID
       localStorage.setItem("token", data.token);
+      localStorage.setItem("userRole", data.user.role); // Store role
+      localStorage.setItem("userId", data.user.id); // Store user ID
 
       // ✅ Dispatch custom event to notify Navbar
       window.dispatchEvent(new Event("authChange"));
 
       alert("Login successful!");
-      router.push("/"); // Redirect to homepage
+
+      // ✅ Redirect based on user role
+      if (data.user.role === "admin") {
+        router.push("/admin"); // Redirect to admin panel for admin users
+      } else {
+        router.push("/"); // Redirect to homepage for regular users
+      }
     } catch (error) {
       console.error("Login error:", error);
       setErr("Something went wrong. Please try again.");

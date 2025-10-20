@@ -1,16 +1,16 @@
-import "./globals.css";
+// /app/layout.jsx
+import { AuthProvider } from "@/contexts/AuthContext";
 import Navbar from "@/components/Navbar";
+import "./globals.css";
 
-export const metadata = {
-  title: "Pakkaran - Kerala Home Services",
-  description: "Your one-stop solution for home services in Kerala.",
-};
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <Navbar />
-        {children}
+        <AuthProvider>
+          <Navbar />
+          <main>{children}</main>
+        </AuthProvider>
       </body>
     </html>
   );

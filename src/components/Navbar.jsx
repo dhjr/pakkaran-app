@@ -6,12 +6,15 @@ import { useState, useEffect } from "react";
 
 export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState(null);
 
   useEffect(() => {
-    // Check auth status on component mount
+    // Check auth status and role on component mount
     const checkAuth = () => {
       const token = localStorage.getItem("token");
+      const role = localStorage.getItem("userRole");
       setIsLoggedIn(!!token);
+      setUserRole(role);
     };
 
     // Check initially
@@ -20,7 +23,7 @@ export default function Navbar() {
     // Listen for auth changes
     window.addEventListener("authChange", checkAuth);
 
-    // Also listen for storage changes (in case token is removed from another tab)
+    // Also listen for storage changes
     window.addEventListener("storage", checkAuth);
 
     return () => {
@@ -28,6 +31,8 @@ export default function Navbar() {
       window.removeEventListener("storage", checkAuth);
     };
   }, []);
+
+  const isAdmin = isLoggedIn && userRole === "admin";
 
   return (
     <nav className="bg-white shadow-md px-6 py-4 flex justify-between items-center">
@@ -41,9 +46,13 @@ export default function Navbar() {
         <li>
           <Link href="/services">Services</Link>
         </li>
-        {/* <li>
-          <Link href="/book">Book</Link>
-        </li> */}
+        {isAdmin && (
+          <li>
+            <Link href="/admin" className="text-blue-600 font-semibold">
+              Admin Panel
+            </Link>
+          </li>
+        )}
         <li>
           {isLoggedIn ? (
             <Link href="/profile">Profile</Link>

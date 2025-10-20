@@ -20,9 +20,7 @@ app.use((req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-
-
-app.get('/test-db', async (req, res) => {
+app.get("/test-db", async (req, res) => {
   try {
     const { rows } = await pool.query("SELECT NOW()");
     res.status(200).json({
@@ -37,13 +35,13 @@ app.get('/test-db', async (req, res) => {
   }
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/profiles', profileRoutes);
-app.use('/api/search', searchRoutes);
-app.use('/api/providers', providerRoutes);
-app.use('/api/admin', adminRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/profiles", profileRoutes);
+app.use("/api/search", searchRoutes);
+app.use("/api/providers", providerRoutes);
+app.use("/admin", adminRoutes);
 
-app.get('/', (req, res) => {
+app.get("/", (req, res) => {
   res.send("Hello World!");
 });
 
